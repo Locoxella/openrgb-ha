@@ -6,16 +6,16 @@ on:
     - cron: "0 0 * * *"
   push:
     branches:
-      - master
+      - feature/hardware-stability
   pull_request:
     branches:
-      - master
+      - feature/hardware-stability
 
 jobs:
   validate:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v6
 
       # https://github.com/home-assistant/actions/commits/master/hassfest
       - uses: home-assistant/actions/hassfest@26d56ed1a1cbfeabf59feb7b26e368e13f47ef52
@@ -24,3 +24,11 @@ jobs:
       - uses: hacs/action@885037da508419fd08c13515967aec868dfdee2d
         with:
           category: integration
+
+      - name: Publish Step Summary
+        if: always()
+        run: |
+          SUMMARY_MD="### OpenRGB Integration Validation\n| Check | Branch | Commit |\n| :--- | :--- | :--- |\n| hassfest + HACS | \`${GITHUB_REF_NAME}\` | \`${GITHUB_SHA::7}\` |"
+          echo -e "$SUMMARY_MD" >> "$GITHUB_STEP_SUMMARY"
+          echo -e "$SUMMARY_MD"
+          echo "::notice title=OpenRGB Validation::Completed hassfest and HACS checks on ${GITHUB_REF_NAME} (${GITHUB_SHA::7})"

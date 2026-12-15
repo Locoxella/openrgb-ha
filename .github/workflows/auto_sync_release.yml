@@ -13,16 +13,17 @@ on:
       - '.ai_notes/**'
       - 'docs/**'
       - '.agents/**'
+      - '.github/**'
 
 permissions:
   contents: write
 
 jobs:
   sync-and-release:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - name: Checkout Fork Repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
         with:
           ref: feature/hardware-stability
           fetch-depth: 0
@@ -53,7 +54,7 @@ jobs:
 
             git fetch origin --tags 2>/dev/null || true
             if git rev-parse "refs/tags/${LATEST_FORK_TAG}" >/dev/null 2>&1; then
-              COMMITS_AHEAD=$(git rev-list "refs/tags/${LATEST_FORK_TAG}..HEAD" --count)
+              COMMITS_AHEAD=$(git rev-list "refs/tags/${LATEST_FORK_TAG}..HEAD" --count -- custom_components/)
             else
               COMMITS_AHEAD=1
             fi
@@ -138,3 +139,22 @@ jobs:
             --target feature/hardware-stability \
             --title "$MY_TAG" \
             --notes "Custom OpenRGB release synchronized with Home Assistant Core $UPSTREAM_TAG with Razer/Asus hardware reconnection and stable ID patches."
+
+      - name: Publish Step Summary
+        if: always()
+        run: |
+          HEAD_SHA=$(git rev-parse --short HEAD)
+          SUMMARY_MD=$(cat <<EOF
+          ### OpenRGB Fork Sync & Release Report
+          | Metric | Value |
+          | :--- | :--- |
+          | **Upstream HA Core** | \`${UPSTREAM_TAG:-unknown}\` |
+          | **New Upstream** | \`${IS_NEW_UPSTREAM:-false}\` |
+          | **Released** | \`${SHOULD_RELEASE:-false}\` |
+          | **Target Tag** | \`${MY_TAG:-none}\` |
+          | **Commit SHA** | \`${HEAD_SHA}\` |
+          EOF
+          )
+          echo "$SUMMARY_MD" >> "$GITHUB_STEP_SUMMARY"
+          echo "$SUMMARY_MD"
+          echo "::notice title=OpenRGB Fork Sync (${MY_TAG:-none})::Upstream=${UPSTREAM_TAG:-unknown}, Released=${SHOULD_RELEASE:-false}, SHA=${HEAD_SHA}"
