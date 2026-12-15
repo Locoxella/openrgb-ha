@@ -1,16 +1,22 @@
 {
   "domain": "openrgb",
   "name": "OpenRGB",
+  "categories": [
+    "lighting.led_strips_controllers"
+  ],
   "codeowners": [
     "@felipecrs"
   ],
   "config_flow": true,
+  "connectivity": [
+    "network"
+  ],
   "documentation": "https://www.home-assistant.io/integrations/openrgb",
   "integration_type": "hub",
   "iot_class": "local_polling",
   "quality_scale": "silver",
   "requirements": [
-    "openrgb-python==0.3.7"
+    "openrgb-python==0.3.8"
   ],
-  "version": "2026.10.4-custom.3"
+  "version": "2026.12.2-custom.1"
 }
