@@ -115,8 +115,17 @@ jobs:
             rm -rf "$TMP_DIR"
           fi
 
-          echo "Updating manifest.json version to $MY_VERSION..."
-          jq --arg ver "$MY_VERSION" '.version = $ver' custom_components/openrgb/manifest.json > custom_components/openrgb/manifest.json.tmp
+          echo "Updating manifest.json version to $MY_VERSION and preserving custom fork metadata..."
+          jq \
+            --arg ver "$MY_VERSION" \
+            --arg docs "https://github.com/Locoxella/openrgb-ha" \
+            --arg tracker "https://github.com/Locoxella/openrgb-ha/issues" \
+            '.version = $ver
+             | .documentation = $docs
+             | .issue_tracker = $tracker
+             | .requirements = ((.requirements // []) | map(sub("^openrgb-python=="; "openrgb-python>=")))
+             | {domain, name} + (del(.domain, .name) | to_entries | sort_by(.key) | from_entries)' \
+            custom_components/openrgb/manifest.json > custom_components/openrgb/manifest.json.tmp
           mv custom_components/openrgb/manifest.json.tmp custom_components/openrgb/manifest.json
 
           git add custom_components/openrgb/
