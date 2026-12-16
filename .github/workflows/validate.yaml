@@ -24,6 +24,7 @@ jobs:
       - uses: hacs/action@885037da508419fd08c13515967aec868dfdee2d
         with:
           category: integration
+          ignore: brands
 
       - name: Publish Step Summary
         if: always()
